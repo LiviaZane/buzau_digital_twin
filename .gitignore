@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+venv/
+.venv/
+reports/*.csv
+reports/*.png
+reports/*.xml
+!reports/.gitkeep

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="http://dlr.de">
+
+    <input>
+        <net-file value="buzau_mizil.net.xml"/>
+        <route-files value="routes.rou.xml"/>
+        <additional-files value="sensors.add.xml,vms.add.xml"/>
+    </input>
+
+    <time>
+        <begin value="0"/>
+        <step-length value="1.0"/>
+    </time>
+
+    <processing>
+        <ignore-route-errors value="true"/>
+        <time-to-teleport value="-1"/>
+    </processing>
+
+</configuration>

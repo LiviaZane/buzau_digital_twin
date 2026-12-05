@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+    <!-- ================= A7 HIGHWAY SENSORS (SOUTH -> NORTH) ================= -->
+    <!-- Before Junction 1 (South - Mizil) -->
+    <inductionLoop id="A7_J1_L0" lane="949770343_0" pos="-500" freq="60" file="NUL"/>
+    <inductionLoop id="A7_J1_L1" lane="949770343_1" pos="-500" freq="60" file="NUL"/>
+
+    <!-- Before Junction 2 (Middle) -->
+    <inductionLoop id="A7_J2_L0" lane="950225627_0" pos="-500" freq="60" file="NUL"/>
+    <inductionLoop id="A7_J2_L1" lane="950225627_1" pos="-500" freq="60" file="NUL"/>
+
+    <!-- Before Junction 3 (North - Buzau South) -->
+    <inductionLoop id="A7_J3_L0" lane="951189990_0" pos="-500" freq="60" file="NUL"/>
+    <inductionLoop id="A7_J3_L1" lane="951189990_1" pos="-500" freq="60" file="NUL"/>
+
+    <!-- ================= DN1B NATIONAL ROAD SENSORS (SOUTH -> NORTH) ================= -->
+    <!-- Point 1 (Between J1 and J2 - 200m upstream of the roundabout approach) -->
+    <inductionLoop id="DN1B_P1_L0" lane="-93587627_0" pos="-200" freq="60" file="NUL"/>
+
+    <!-- Point 2 (Between J2 and J3 - 200m upstream of the roundabout approach) -->
+    <inductionLoop id="DN1B_P2_L0" lane="-217408521_0" pos="-200" freq="60" file="NUL"/>
+</additional>

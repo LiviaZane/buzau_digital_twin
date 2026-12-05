@@ -1,0 +1,23 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: dt_mosquitto
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-i", "healthcheck", "-W", "3"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  digital_twin_sim:
+    build: .
+    container_name: dt_simulator
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      - BROKER_HOST=mosquitto
+    volumes:
+      - ./reports:/app/reports
+    command: ["python3", "run_all_scenarios.py", "--case", "all"]

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+    <!-- ================= VMS PORTAL 1: JUNCTION J1 (SOUTH) ================= -->
+    <!-- Installed at -510m (10m upstream of A7_J1 sensor), 300m visibility zone (-810m to -510m) -->
+    <laneAreaDetector id="VMS_J1_L0" lane="949770343_0" pos="-810" length="300" freq="60" file="NUL"/>
+    <laneAreaDetector id="VMS_J1_L1" lane="949770343_1" pos="-810" length="300" freq="60" file="NUL"/>
+
+    <!-- ================= VMS PORTAL 2: JUNCTION J2 (MIDDLE) ================= -->
+    <!-- Installed at -510m (10m upstream of A7_J2 sensor), 300m visibility zone (-810m to -510m) -->
+    <laneAreaDetector id="VMS_J2_L0" lane="950225627_0" pos="-810" length="300" freq="60" file="NUL"/>
+    <laneAreaDetector id="VMS_J2_L1" lane="950225627_1" pos="-810" length="300" freq="60" file="NUL"/>
+</additional>
