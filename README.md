@@ -36,7 +36,6 @@ buzau_digital_twin/
 ├── sumo_network/
 │   ├── buzau_mizil.net.xml          # Real-world A7 / DN1B / DN2 road network (UTM Zone 35N)
 │   ├── routes.rou.xml               # Vehicle types, corridor routes & demand flows
-│   ├── MEDIUM_routes.rou.xml        # Alternative medium-demand traffic profile
 │   ├── sensors.add.xml              # Induction-loop detectors (A7 J1–J3 & DN1B P1–P2)
 │   ├── vms.add.xml                  # Lane-area detectors for VMS portals (VMS_J1 & VMS_J2)
 │   └── simulation.sumocfg           # Main Eclipse SUMO simulation configuration
