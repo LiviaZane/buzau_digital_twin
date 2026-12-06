@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--auto-stop", action="store_true")
     args = parser.parse_args()
 
-    twin_state = create_twin_state(controller_mode=args.controller, profile=args.profile)
+    twin_state = create_twin_state(controller_mode=args.controller)
 
     def on_connect(client, userdata, flags, rc, props=None):
         if rc == 0:

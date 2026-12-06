@@ -26,28 +26,28 @@
     <route id="route_diversion_J1_J3" edges="949770343 1343075689 948152049 948152051 949814032 948152052#5 949814046 -1408912356 -949814034 -949814035 -949814036 949814038 948152053#4 948152053#5 948152053#6 948152053#0 949814037 -1344409958 -1225885475 -1225885476 -1225885473 -733559900 -733559901 147381391 263842583 103548271 207090253 542592925 190976439#3 160282802 -41982489 -1223297861 217487337 223812862 223812861 -721952042 -93587627 -507670253 1408895546 1408895550#6 1408895550#0 1408895544 -1458546040 -711005944 -711005942 -711005943 -207088140 -711007893 -711007894 -711007892 -1173538652 -1173538653 -207088137 -1314731752 -1408912399 -207088138 -711015471 -711015468 -207088139 -259013003 -259013004 -1173538984 -711017658 -711017657 -1209790316 -711017654 -1209790315 -711024958 -711024959 -711024957 -149508480 -149508466 -207088135 -711030440 -711030439 -711030441 -856798581 -856798580 -856798582 -1211047899 -1211045426 -1211045420 -711032665 -1211045421 -1211045427 -711032664 -217408521 -223813534 -223813535 1344364031 1344364025 -223813532 -223813533 -217408517 -711612385 -711612384 -711612382 -711612381 -217386958 217479413 217406080#2 217387155 223503344 217406325 173467402 99301972 1445451671 1453091292 1453091307 1453091311 1453091312 1453091305 1453091304 796586596 1453091302 1453091310 1453091291 1453091289 256086668"/>
     <route id="route_diversion_J2_J3" edges="950225627 950225629 950225632#0 948152058 948152059 950225593 948152060#6 948152060#0 950225603 -950225604 -950225596 -950225597 950225598 948152061#5 948152061#6 948152061#0 948152061#1 950225607 1343001913 1208261199 -149408766 -711017655 -711017654 -1209790315 -711024958 -711024959 -711024957 -149508480 -149508466 -207088135 -711030440 -711030439 -711030441 -856798581 -856798580 -856798582 -1211047899 -1211045426 -1211045420 -711032665 -1211045421 -1211045427 -711032664 -217408521 -223813534 -223813535 1344364031 1344364025 -223813532 -223813533 -217408517 -711612385 -711612384 -711612382 -711612381 -217386958 217479413 217406080#2 217387155 223503344 217406325 173467402 99301972 1445451671 1453091292 1453091307 1453091311 1453091312 1453091305 1453091304 796586596 1453091302 1453091310 1453091291 1453091289 256086668"/>
 
-    <!-- A7 Motorway Flows - Realistic PEAK TRAFFIC -->
-    <flow id="A7_South_North_Car" type="passenger_car" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="3000" departLane="best" departSpeed="max"/>
+    <!-- A7 Motorway Flows - Realistic PEAK TRAFFIC 3200 - 4800 max vehicles / hour
+    <flow id="A7_South_North_Car" type="passenger_car" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="3200" departLane="best" departSpeed="max"/>
     <flow id="A7_South_North_Truck" type="heavy_truck" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="600" departLane="0" departSpeed="max"/>
     <flow id="A7_North_South_Car" type="passenger_car" route="route_A7_North_South" begin="0" end="7200" vehsPerHour="2100" departLane="best" departSpeed="max"/>
     <flow id="A7_North_South_Truck" type="heavy_truck" route="route_A7_North_South" begin="0" end="7200" vehsPerHour="300" departLane="0" departSpeed="max"/>
 
-    <!-- DN1B National Road Flows - Realistic PEAK TRAFFIC -->
-    <flow id="DN1B_South_North_Car" type="passenger_car" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="900" departLane="best" departSpeed="max"/>
+    DN1B National Road Flows: PEAK TRAFFIC - more than 850 vehicles / hour
+    <flow id="DN1B_South_North_Car" type="passenger_car" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="1000" departLane="best" departSpeed="max"/>
     <flow id="DN1B_South_North_Truck" type="heavy_truck" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="150" departLane="0" departSpeed="max"/>
     <flow id="DN1B_North_South_Car" type="passenger_car" route="route_DN1B_North_South" begin="0" end="7200" vehsPerHour="850" departLane="best" departSpeed="max"/>
     <flow id="DN1B_North_South_Truck" type="heavy_truck" route="route_DN1B_North_South" begin="0" end="7200" vehsPerHour="100" departLane="0" departSpeed="max"/>
+    -->
 
 
 
-
-    <!-- Alternative scenario: MODERATE / OFF-PEAK TRAFFIC
-    <flow id="A7_South_North_Car" type="passenger_car" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="2050" departLane="best" departSpeed="max"/>
+    <!-- Alternative scenario: MODERATE TRAFFIC 2200 - 3200 vehicles / hour 
+    <flow id="A7_South_North_Car" type="passenger_car" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="2500" departLane="best" departSpeed="max"/>
     <flow id="A7_South_North_Truck" type="heavy_truck" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="350" departLane="0" departSpeed="max"/>
     <flow id="A7_North_South_Car" type="passenger_car" route="route_A7_North_South" begin="0" end="7200" vehsPerHour="1400" departLane="best" departSpeed="max"/>
     <flow id="A7_North_South_Truck" type="heavy_truck" route="route_A7_North_South" begin="0" end="7200" vehsPerHour="200" departLane="0" departSpeed="max"/>
 
-    <flow id="DN1B_South_North_Car" type="passenger_car" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="600" departLane="best" departSpeed="max"/>
+    <flow id="DN1B_South_North_Car" type="passenger_car" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="700" departLane="best" departSpeed="max"/>
     <flow id="DN1B_South_North_Truck" type="heavy_truck" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="100" departLane="0" departSpeed="max"/>
     <flow id="DN1B_North_South_Car" type="passenger_car" route="route_DN1B_North_South" begin="0" end="7200" vehsPerHour="550" departLane="best" departSpeed="max"/>
     <flow id="DN1B_North_South_Truck" type="heavy_truck" route="route_DN1B_North_South" begin="0" end="7200" vehsPerHour="100" departLane="0" departSpeed="max"/>
@@ -55,17 +55,18 @@
 
 
 
-    <!-- ALTERNATIVE SCENARIO: LOW / NIGHTTIME TRAFFIC (Uncomment to test low demand)
-    <flow id="A7_South_North_Car" type="passenger_car" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="600" departLane="best" departSpeed="max"/>
+    <!-- ALTERNATIVE SCENARIO: LOW / NIGHTTIME TRAFFIC less than 1400 vehicles / hour -->
+    <flow id="A7_South_North_Car" type="passenger_car" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="1000" departLane="best" departSpeed="max"/>
     <flow id="A7_South_North_Truck" type="heavy_truck" route="route_A7_South_North" begin="0" end="7200" vehsPerHour="200" departLane="0" departSpeed="max"/>
     <flow id="A7_North_South_Car" type="passenger_car" route="route_A7_North_South" begin="0" end="7200" vehsPerHour="450" departLane="best" departSpeed="max"/>
     <flow id="A7_North_South_Truck" type="heavy_truck" route="route_A7_North_South" begin="0" end="7200" vehsPerHour="150" departLane="0" departSpeed="max"/>
 
+    <!-- DN1B National Road Flows: LOW TRAFFIC - less than 300 vehicles / hour -->
     <flow id="DN1B_South_North_Car" type="passenger_car" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="180" departLane="best" departSpeed="max"/>
     <flow id="DN1B_South_North_Truck" type="heavy_truck" route="route_DN1B_South_North" begin="0" end="7200" vehsPerHour="60" departLane="0" departSpeed="max"/>
     <flow id="DN1B_North_South_Car" type="passenger_car" route="route_DN1B_North_South" begin="0" end="7200" vehsPerHour="150" departLane="best" departSpeed="max"/>
     <flow id="DN1B_North_South_Truck" type="heavy_truck" route="route_DN1B_North_South" begin="0" end="7200" vehsPerHour="50" departLane="0" departSpeed="max"/>
-    -->
+     
 
 
 </routes>
