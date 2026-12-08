@@ -2,38 +2,34 @@ import numpy as np
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
-# ==============================================================================
-# 1. SYSTEM & PHYSICAL CONSTANTS (Aligned with SUMO network & routes.rou.xml)
-# ==============================================================================
+# Physical constants and calibration parameters aligned with the SUMO network
 DN1B_MAX_SPEED_KMH = 100.0        # Statutory speed limit on DN1B (27.78 m/s in SUMO)
-CAR_MAX_DECEL_MS2 = 4.5           # From routes.rou.xml (vType passenger_car decel)
-SAMPLE_INTERVAL_S = 15.0          # MQTT telemetry polling interval (dt = 15s)
-DELTA_V_MAX_KMH = round(CAR_MAX_DECEL_MS2 * SAMPLE_INTERVAL_S * 3.6 / 3.0, 0)  # ~80 km/h
+CAR_MAX_DECEL_MS2 = 4.5           # Maximum passenger car deceleration from routes.rou.xml
+SAMPLE_INTERVAL_S = 15.0          # Telemetry polling interval between Physical and Digital Twin
+DELTA_V_MAX_KMH = round(CAR_MAX_DECEL_MS2 * SAMPLE_INTERVAL_S * 3.6 / 3.0, 0)  # Max expected speed variation (~80 km/h)
 
-FALLBACK_BASE_SPEED_KMH = 37.5    # Fallback baseline speed if pre-incident data is missing
-LOW_FACTOR = 1.30                 # +30% above 0.5 * V_base -> 0.65 * V_base (OFF threshold)
-HIGH_FACTOR = 1.70                # +70% above 0.5 * V_base -> 0.85 * V_base (ON threshold)
+FALLBACK_BASE_SPEED_KMH = 37.5    # Default baseline speed if pre-incident data is unavailable
+LOW_FACTOR = 1.30                 # Lower hysteresis factor: 0.65 * base_speed_kmh (diversion OFF threshold)
+HIGH_FACTOR = 1.70                # Upper hysteresis factor: 0.85 * base_speed_kmh (diversion ON threshold)
 
-# Relative percentages of V_base for speed variation dynamics (delta_v)
-DV_NOISE_PCT = 0.05               # +/- 5% of V_base = steady flow (normal traffic noise)
-DV_SLOW_PCT = 0.20                # -20% of V_base = gradual speed drop
-DV_FAST_PCT = 0.30                # -30% of V_base = abrupt deceleration (shockwave)
-DV_RISE_PCT = 0.12                # +12% of V_base = queue dissipation / acceleration
+# Relative percentages of base_speed_kmh used to scale speed variation (delta_v) membership functions
+DV_NOISE_PCT = 0.05               # +/- 5% of base speed represents normal traffic fluctuations
+DV_SLOW_PCT = 0.20                # -20% of base speed represents gradual speed degradation
+DV_FAST_PCT = 0.30                # -30% of base speed represents abrupt deceleration (shockwave)
+DV_RISE_PCT = 0.12                # +12% of base speed represents queue dissipation and acceleration
 
-# Normalized decision score parameters [0..1]
+# Normalized fuzzy output score thresholds [0..1]
 NEUTRAL_SCORE = 0.50
-DEADBAND_HALF = 0.03              # Hysteresis deadband [0.47, 0.53]
+DEADBAND_HALF = 0.03              # Deadband interval [0.47, 0.53] to prevent rapid VMS switching
 
 
-# ==============================================================================
-# 2. DYNAMIC MAMDANI FUZZY INFERENCE SYSTEM (FIS) BUILDER
-# ==============================================================================
-def build_fuzzy_sim(v_base=FALLBACK_BASE_SPEED_KMH):
+def build_fuzzy_sim(base_speed_kmh=FALLBACK_BASE_SPEED_KMH):
     """
-    Builds the Mamdani Fuzzy Inference System (FIS) with both speed and delta_v
-    membership functions dynamically scaled from the baseline speed V_base.
+    Constructs and returns a Mamdani Fuzzy Inference System (FIS) simulation instance.
+    Both the 'speed' and 'delta_v' membership functions are dynamically calibrated using
+    the pre-incident baseline speed (base_speed_kmh) measured on DN1B Midpoint 1.
     """
-    v_mid = 0.5 * v_base
+    v_mid = 0.5 * base_speed_kmh
     v_low = v_mid * LOW_FACTOR
     v_high = v_mid * HIGH_FACTOR
     v_center = (v_low + v_high) / 2.0
@@ -42,31 +38,39 @@ def build_fuzzy_sim(v_base=FALLBACK_BASE_SPEED_KMH):
     speed_max = int(DN1B_MAX_SPEED_KMH)
     dv_max = int(DELTA_V_MAX_KMH)
 
+    # Define fuzzy input variables (antecedents) and output decision variable (consequent)
     speed = ctrl.Antecedent(np.arange(0, speed_max + 1, 1), "speed")
     delta_v = ctrl.Antecedent(np.arange(-dv_max, dv_max + 1, 1), "delta_v")
     vms_action = ctrl.Consequent(np.arange(0, 1.01, 0.01), "vms_action")
 
-    # Speed membership functions (dynamically anchored to V_base)
+    # Membership functions for current corridor speed
     speed["low"] = fuzz.trapmf(speed.universe, [0, 0, max(0.0, v_low - margin), v_low + margin])
     speed["medium"] = fuzz.trimf(speed.universe, [v_low, v_center, v_high])
     speed["high"] = fuzz.trapmf(speed.universe, [v_high - margin, v_high + margin, speed_max, speed_max])
 
-    # Delta-V membership functions (proportionally scaled to V_base)
-    dv_noise = round(v_base * DV_NOISE_PCT, 2)
-    dv_slow = round(v_base * DV_SLOW_PCT, 2)
-    dv_fast = round(v_base * DV_FAST_PCT, 2)
-    dv_rise = round(v_base * DV_RISE_PCT, 2)
+    # Membership functions for speed variation between consecutive 15s intervals
+    dv_noise = round(base_speed_kmh * DV_NOISE_PCT, 2)
+    dv_slow = round(base_speed_kmh * DV_SLOW_PCT, 2)
+    dv_fast = round(base_speed_kmh * DV_FAST_PCT, 2)
+    dv_rise = round(base_speed_kmh * DV_RISE_PCT, 2)
 
     delta_v["dropping_fast"] = fuzz.trapmf(delta_v.universe, [-dv_max, -dv_max, -dv_fast, -dv_slow * 0.7])
     delta_v["dropping_slow"] = fuzz.trimf(delta_v.universe, [-dv_slow, -dv_slow * 0.4, 0.0])
     delta_v["stable"] = fuzz.trimf(delta_v.universe, [-dv_noise, 0.0, dv_noise])
     delta_v["rising"] = fuzz.trapmf(delta_v.universe, [0.0, dv_rise, dv_max, dv_max])
 
-    # Output decision membership functions (symmetric around NEUTRAL_SCORE)
-    vms_action["turn_off"] = fuzz.trapmf(vms_action.universe, [0.0, 0.0, NEUTRAL_SCORE / 2.0, NEUTRAL_SCORE - 1.5 * DEADBAND_HALF])
-    vms_action["hold"] = fuzz.trimf(vms_action.universe, [NEUTRAL_SCORE - 5 * DEADBAND_HALF, NEUTRAL_SCORE, NEUTRAL_SCORE + 5 * DEADBAND_HALF])
-    vms_action["turn_on"] = fuzz.trapmf(vms_action.universe, [NEUTRAL_SCORE + 1.5 * DEADBAND_HALF, 1.0 - NEUTRAL_SCORE / 2.0, 1.0, 1.0])
+    # Membership functions for the defuzzified VMS activation score
+    vms_action["turn_off"] = fuzz.trapmf(
+        vms_action.universe, [0.0, 0.0, NEUTRAL_SCORE / 2.0, NEUTRAL_SCORE - 1.5 * DEADBAND_HALF]
+    )
+    vms_action["hold"] = fuzz.trimf(
+        vms_action.universe, [NEUTRAL_SCORE - 5 * DEADBAND_HALF, NEUTRAL_SCORE, NEUTRAL_SCORE + 5 * DEADBAND_HALF]
+    )
+    vms_action["turn_on"] = fuzz.trapmf(
+        vms_action.universe, [NEUTRAL_SCORE + 1.5 * DEADBAND_HALF, 1.0 - NEUTRAL_SCORE / 2.0, 1.0, 1.0]
+    )
 
+    # 12 Mamdani inference rules mapping (speed, delta_v) -> vms_action
     rules = [
         ctrl.Rule(speed["low"] & delta_v["dropping_fast"], vms_action["turn_off"]),
         ctrl.Rule(speed["low"] & delta_v["dropping_slow"], vms_action["turn_off"]),
@@ -86,34 +90,33 @@ def build_fuzzy_sim(v_base=FALLBACK_BASE_SPEED_KMH):
     return ctrl.ControlSystemSimulation(ctrl.ControlSystem(rules))
 
 
-# ==============================================================================
-# 3. CONTROLLER STRATEGY EVALUATOR (Fuzzy / Threshold / Always On)
-# ==============================================================================
-def eval_controller(mode, sim, v_curr, delta_v, prev_state, v_low=24.38, v_high=31.88):
+def eval_controller(mode, fuzzy_sim, current_speed_kmh, delta_speed_kmh, prev_activation, v_low=24.38, v_high=31.88):
     """
-    Evaluates the selected VMS control strategy for one DN1B midpoint sensor:
-      - 'always_on': static open-loop controller (diversion always enabled)
-      - 'threshold': adaptive hysteresis benchmark (OFF < v_low, ON > v_high)
-      - 'fuzzy': Mamdani FIS calibrated on [v_low, v_high] with deadband around 0.50
+    Evaluates the active VMS diversion strategy for a single DN1B midpoint sensor
+    and returns a tuple (activation_threshold, decision_score):
+      - 'always_on': keeps diversion permanently enabled (1) during an incident.
+      - 'threshold': disables diversion (0) below v_low, enables (1) above v_high,
+        and preserves prev_activation inside the hysteresis window [v_low, v_high].
+      - 'fuzzy': computes the Mamdani defuzzified score and applies a deadband around 0.50.
     """
     if mode == "always_on":
         return 1, 1.0
 
     if mode == "threshold":
-        score = round(v_curr / DN1B_MAX_SPEED_KMH, 3)
-        if v_curr < v_low:
+        score = round(current_speed_kmh / DN1B_MAX_SPEED_KMH, 3)
+        if current_speed_kmh < v_low:
             return 0, score
-        elif v_curr > v_high:
+        elif current_speed_kmh > v_high:
             return 1, score
-        return prev_state, score
+        return prev_activation, score
 
-    sim.input["speed"] = float(np.clip(v_curr, 0.0, DN1B_MAX_SPEED_KMH))
-    sim.input["delta_v"] = float(np.clip(delta_v, -DELTA_V_MAX_KMH, DELTA_V_MAX_KMH))
-    sim.compute()
+    fuzzy_sim.input["speed"] = float(np.clip(current_speed_kmh, 0.0, DN1B_MAX_SPEED_KMH))
+    fuzzy_sim.input["delta_v"] = float(np.clip(delta_speed_kmh, -DELTA_V_MAX_KMH, DELTA_V_MAX_KMH))
+    fuzzy_sim.compute()
 
-    score = round(float(sim.output["vms_action"]), 3)
+    score = round(float(fuzzy_sim.output["vms_action"]), 3)
     if score < (NEUTRAL_SCORE - DEADBAND_HALF):
         return 0, score
     elif score > (NEUTRAL_SCORE + DEADBAND_HALF):
         return 1, score
-    return prev_state, score
+    return prev_activation, score

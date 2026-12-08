@@ -1,10 +1,18 @@
+# Python cache and virtual environments
 __pycache__/
 *.py[cod]
-.git/
-.vscode/
-.idea/
+*$py.class
 venv/
 .venv/
-bat_files/
+
+# Version control and IDE settings
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Generated reports and temporary simulation files
 reports/*
 !reports/.gitkeep
+temp_tripinfo_*.xml
+

@@ -1,23 +1,87 @@
 services:
+  # 1. Eclipse Mosquitto MQTT Broker (central message bus with QoS 1)
   mosquitto:
     image: eclipse-mosquitto:2.0
     container_name: dt_mosquitto
     volumes:
-      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+      # Mount custom Mosquitto configuration (anonymous access on port 1883)
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    # Start the broker and log sensor RX / VMS TX payloads on FSM state transitions
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        printf "\033[91m[dt_mosquitto]\033[0m Starting Eclipse Mosquitto Broker on port 1883...\n"
+        /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf &
+        PID=$$!
+        sleep 1
+        mosquitto_sub -h 127.0.0.1 -p 1883 -t "traffic/#" -v | awk '{
+          topic = $$1; sub(/^[^ ]+ /, "", $$0); payload = $$0;
+          if (topic == "traffic/control/session") {
+            prev_fsm = ""; last_a7 = ""; last_p1 = ""; last_p2 = ""; last_vms1 = "";
+          }
+          else if (topic == "traffic/sensors/a7/status") last_a7 = payload;
+          else if (topic == "traffic/sensors/dn1b/p1") last_p1 = payload;
+          else if (topic == "traffic/sensors/dn1b/p2") last_p2 = payload;
+          else if (topic == "traffic/vms/vms1/command") last_vms1 = payload;
+          else if (topic == "traffic/vms/vms2/command") {
+            fsm = "";
+            if (match(payload, /"alert_state_fsm": *"[^"]+"/)) {
+              fsm = substr(payload, RSTART, RLENGTH);
+              sub(/.*: *"/, "", fsm); sub(/"$$/, "", fsm);
+            }
+            if (fsm != "" && fsm != prev_fsm) {
+              printf "\n\033[91m[dt_mosquitto]\033[0m === FSM STATE CHANGE: %s -> %s ===\n", (prev_fsm == "" ? "INIT" : prev_fsm), fsm;
+              if (last_a7 != "") printf "\033[91m[dt_mosquitto]\033[0m [RX traffic/sensors/a7/status] -> %s\n", last_a7;
+              if (last_p1 != "") printf "\033[91m[dt_mosquitto]\033[0m [RX traffic/sensors/dn1b/p1]   -> %s\n", last_p1;
+              if (last_p2 != "") printf "\033[91m[dt_mosquitto]\033[0m [RX traffic/sensors/dn1b/p2]   -> %s\n", last_p2;
+              if (last_vms1 != "") printf "\033[91m[dt_mosquitto]\033[0m [TX traffic/vms/vms1/command] -> %s\n", last_vms1;
+              printf "\033[91m[dt_mosquitto]\033[0m [TX traffic/vms/vms2/command] -> %s\n\n", payload;
+              fflush(); prev_fsm = fsm;
+            }
+          }
+        }' &
+        wait $$PID
+
+    # Verify broker readiness before dependent Python containers start
     healthcheck:
       test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-i", "healthcheck", "-W", "3"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  digital_twin_sim:
-    build: .
-    container_name: dt_simulator
+  # 2. Digital Twin Service (3-State FSM + Mamdani Fuzzy & Benchmark Controllers)
+  digital_twin:
+    build:
+      context: .
+      dockerfile: Dockerfile.digital_twin
+    container_name: dt_digital_twin
     depends_on:
       mosquitto:
         condition: service_healthy
     environment:
       - BROKER_HOST=mosquitto
+    # Run in persistent session mode to handle sequential scenarios via START/STOP handshakes
+    command: ["python3", "broker/mqtt_service.py", "--session-mode"]
+
+  # 3. Physical Twin Service (SUMO Microscopic Simulator & Evaluation Exporter)
+  physical_twin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dt_physical_twin
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      digital_twin:
+        condition: service_started
+    environment:
+      - BROKER_HOST=mosquitto
+      - RUN_ARGS=${RUN_ARGS:---case all}
     volumes:
+      # Persist generated CSV reports and 300-DPI PNG figures on the host machine
       - ./reports:/app/reports
-    command: ["python3", "run_all_scenarios.py", "--case", "all"]
+    # Execute the selected experiment suite or single scenario via RUN_ARGS
+    command: ["sh", "-c", "python3 run_all_scenarios.py $$RUN_ARGS"]
+
+

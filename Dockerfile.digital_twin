@@ -1,0 +1,15 @@
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Install only the lightweight libraries required by the Digital Twin (no SUMO needed)
+RUN pip install --no-cache-dir --default-timeout=100 \
+    paho-mqtt numpy scipy scikit-fuzzy networkx packaging
+
+# Copy the MQTT service and Digital Twin control modules
+COPY broker/ ./broker/
+COPY digital_twin/ ./digital_twin/
+
+CMD ["python3", "broker/mqtt_service.py", "--session-mode"]
