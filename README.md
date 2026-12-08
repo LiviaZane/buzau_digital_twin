@@ -29,7 +29,7 @@ This implementation enforces strict **microservices decoupling** across three de
 ## 2. Project Folder Structure
 
 ```text
-buzau_digital_twin_3containere/
+buzau_digital_twin/
 ├── broker/
 │   ├── mosquitto.conf                  # Eclipse Mosquitto broker configuration (port 1883)
 │   └── mqtt_service.py                 # Persistent --session-mode MQTT service for Digital Twin
