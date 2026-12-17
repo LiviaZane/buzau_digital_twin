@@ -1,0 +1,4 @@
+timestamp_sec,timestamp_UNIX,fsm_state,vms1_reroute,vms2_reroute,vsl_limit_kmh
+30,1797479356,IDLE,OFF,OFF,130
+135,1797479461,NORMAL,OFF,OFF,130
+8940,1797488266,IDLE,OFF,OFF,130
