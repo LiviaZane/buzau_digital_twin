@@ -1,0 +1,63 @@
+name: highway_dt
+
+services:
+  broker:
+    image: dt_broker:latest
+    build:
+      context: ./broker
+      dockerfile: Dockerfile
+    logging:
+      driver: "none"
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/#' -C 1 -i healthcheck -W 2 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  digital_twin:
+    image: dt_digital_twin:latest
+    build:
+      context: .
+      dockerfile: digital_twin/Dockerfile
+    depends_on:
+      broker:
+        condition: service_healthy
+    environment:
+      - MQTT_BROKER=broker
+      - MQTT_PORT=1883
+      - SCENARIO=${SCENARIO:-free_traffic}
+      - ACCIDENT_NUM=${ACCIDENT_NUM:-1}
+      - TRAFFIC_REGIME=${TRAFFIC_REGIME:-low}
+    volumes:
+      - ${HOST_PROJECT_DIR:-.}/reports:/app/reports
+      - ${HOST_PROJECT_DIR:-.}/accident_samples:/app/accident_samples:ro
+
+  physical_twin:
+    image: dt_physical_twin:latest
+    build:
+      context: .
+      dockerfile: physical_twin/Dockerfile
+    depends_on:
+      broker:
+        condition: service_healthy
+      digital_twin:
+        condition: service_started
+    environment:
+      - MQTT_BROKER=broker
+      - MQTT_PORT=1883
+      - SCENARIO=${SCENARIO:-free_traffic}
+      - ACCIDENT_NUM=${ACCIDENT_NUM:-1}
+      - TRAFFIC_REGIME=${TRAFFIC_REGIME:-low}
+    volumes:
+      - ${HOST_PROJECT_DIR:-.}/accident_samples:/app/accident_samples:ro
+
+  orchestrator:
+    image: dt_orchestrator:latest
+    profiles: ["batch"]
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/project
+

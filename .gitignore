@@ -1,0 +1,14 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Logs & temporary files
+*.log
+nohup.out
+*.bak
+
+# Generated simulation outputs (keep folder structure only)
+reports/*
+!reports/.gitkeep
