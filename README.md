@@ -206,4 +206,5 @@ At the end of execution, inside each regime subfolder (**`reports/low/`**, **`re
   * `acc<1|2>_06_MFD.png` (Macroscopic Fundamental Diagrams with hysteresis loop area in legend).
   * `acc<1|2>_07_timeline_FSM_VMS.png` (Digital Twin FSM states and VMS1/VMS2 switching timeline).
   * `acc<1|2>_08_summary_3x3.png` (the 4×2 8-panel comparative summary dashboard across diversion share, grouped speeds, clearance times, delays, travel times, fuel consumption, and group/total air pollutants).
+> **Browse Pre-Computed Results Online (without cloning):** View all interactive CSV tables and all 48 evaluation plots directly on GitHub on the **[`results` branch](https://github.com/LiviaZane/buzau_digital_twin/tree/results/reports)**.
 
